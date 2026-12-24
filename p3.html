@@ -29,30 +29,26 @@
         <button id="checkSudokuBtn" class="primary-btn" type="button">확인</button>
       </div>
       <div id="clue1" class="clue-box" hidden>
-        <div class="clue-head">해금 · 가로줄 매복 분대 수</div>
-        <div class="clue-line">1행 : 2</div>
-        <div class="clue-line">2행 : 1</div>
-        <div class="clue-line">3행 : 2</div>
-        <div class="clue-line">4행 : 1</div>
-        <div class="clue-line">5행 : 2</div>
+        <div class="clue-head">동쪽 망루 정찰병</div>
+        <p class="clue-story">
+          "망루에서 가로줄마다 횃불을 셌습니다. <strong>1행 2곳, 2행 1곳, 3행 2곳, 4행 1곳, 5행 2곳</strong>에 자객 분대가 숨어 있습니다."
+        </p>
       </div>
     </section>
 
-    <!-- [채널 II] 3x3 횃불 끄기 (Lights Out) -->
+    <!-- [채널 II] 4x4 한붓그리기 순찰로 -->
     <section id="ch2" class="ch-panel">
-      <div class="puzzle-title">횃불 전부 끄기</div>
-      <div id="lightsGrid" class="lights-grid" aria-label="3x3 횃불 격자"></div>
+      <div class="puzzle-title">14칸 모두 밟기</div>
+      <div id="pathGrid" class="path-grid" aria-label="4x4 한붓그리기 순찰로"></div>
       <div class="action-row">
-        <span id="lightsFeedback" class="feedback"></span>
-        <button id="resetLightsBtn" class="ghost-btn" type="button">초기화</button>
+        <span id="pathFeedback" class="feedback">1 / 14</span>
+        <button id="resetPathBtn" class="ghost-btn" type="button">초기화</button>
       </div>
       <div id="clue2" class="clue-box" hidden>
-        <div class="clue-head">해금 · 세로줄 매복 분대 수</div>
-        <div class="clue-line">A열 : 2</div>
-        <div class="clue-line">B열 : 1</div>
-        <div class="clue-line">C열 : 2</div>
-        <div class="clue-line">D열 : 2</div>
-        <div class="clue-line">E열 : 1</div>
+        <div class="clue-head">서쪽 성벽 순찰병</div>
+        <p class="clue-story">
+          "세로 골목마다 발자국을 추적했습니다. <strong>A열 2곳, B열 1곳, C열 2곳, D열 2곳, E열 1곳</strong>에서 자객들의 흔적이 발견됐습니다."
+        </p>
       </div>
     </section>
 
@@ -68,39 +64,39 @@
         <span id="pipeFeedback" class="feedback"></span>
       </div>
       <div id="clue3" class="clue-box" hidden>
-        <div class="clue-head">해금 · 배치 규칙</div>
-        <div class="clue-line">자객 분대끼리는 상하좌우로 인접할 수 없다.</div>
-        <div class="clue-line">성채(A1)·성문(E5)에는 매복할 수 없다.</div>
+        <div class="clue-head">바울의 조카</div>
+        <p class="clue-story">
+          "자객들이 들키지 않으려고 <strong>분대끼리 상하좌우로 절대 붙어 있지 않기로</strong> 맹세했습니다. <strong>안토니아 성채</strong>와 <strong>가이사랴 성문</strong>은 로마군이 지키고 있어 매복이 불가능합니다."
+        </p>
       </div>
     </section>
 
-    <!-- [채널 IV] 거짓말쟁이 첩자 색출 -->
+    <!-- [채널 IV] 3자리 숫자야구 암호 해독 -->
     <section id="ch4" class="ch-panel">
-      <div class="puzzle-title">거짓말하는 첩자 1명</div>
-      <div class="stmt-list">
-        <button class="stmt-btn" type="button" data-guard="갑">
-          <span class="guard-name">갑</span>
-          <span class="guard-say">"나는 첩자가 아니다."</span>
-        </button>
-        <button class="stmt-btn" type="button" data-guard="을">
-          <span class="guard-name">을</span>
-          <span class="guard-say">"병이 첩자다."</span>
-        </button>
-        <button class="stmt-btn" type="button" data-guard="병">
-          <span class="guard-name">병</span>
-          <span class="guard-say">"을이 거짓말을 하고 있다."</span>
-        </button>
-        <button class="stmt-btn" type="button" data-guard="정">
-          <span class="guard-name">정</span>
-          <span class="guard-say">"을은 진실을 말한다."</span>
-        </button>
+      <div class="puzzle-title">3자리 암호 (중복 없음)</div>
+      <div id="bbSlots" class="bb-slots" aria-label="암호 입력 슬롯">
+        <span class="bb-slot">_</span>
+        <span class="bb-slot">_</span>
+        <span class="bb-slot">_</span>
       </div>
+
+      <div id="bbKeypad" class="bb-keypad" aria-label="숫자 키패드"></div>
+
       <div class="action-row">
-        <span id="spyFeedback" class="feedback"></span>
+        <span id="bbFeedback" class="feedback"></span>
+        <div class="row-btns">
+          <button id="bbClearBtn" class="ghost-btn" type="button">지우기</button>
+          <button id="bbSubmitBtn" class="primary-btn" type="button" disabled>확인</button>
+        </div>
       </div>
+
+      <div id="bbHistory" class="bb-history" aria-live="polite"></div>
+
       <div id="clue4" class="clue-box" hidden>
-        <div class="clue-head">해금 · 목격자 진술</div>
-        <div class="clue-line">E1 · A2 · C2에는 자객이 없다.</div>
+        <div class="clue-head">로마 백부장</div>
+        <p class="clue-story">
+          "방금 야간 수색을 마쳤습니다. <strong>북동쪽 망루, 로마군 초소, 시내 우물</strong> 세 곳은 완전히 비어 있습니다. 자객은 그 세 곳에 없습니다."
+        </p>
       </div>
     </section>
   </div>

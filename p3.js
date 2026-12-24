@@ -83,7 +83,7 @@
       ch1Done = true;
       checkSudokuBtn.disabled = true;
       sudokuFeedback.className = "feedback ok";
-      sudokuFeedback.textContent = "완료";
+      sudokuFeedback.textContent = "해금 완료";
       clue1.hidden = false;
       markTabDone("ch1");
       renderSudoku();
@@ -96,81 +96,108 @@
   renderSudoku();
 
   // =========================
-  // 채널 II: 3x3 횃불 끄기 (Lights Out)
+  // 채널 II: 4x4 한붓그리기 순찰로
   // =========================
-  // 초기 상태: 모두 꺼진 상태에서 0, 5, 6번 칸을 눌러 생성 (3회 최소 해법)
-  const LIGHTS_INIT = [1, 1, 1, 0, 1, 1, 1, 1, 1];
-  let lights = LIGHTS_INIT.slice();
+  // 장애물: idx 2=(0,2), idx 9=(2,1) -> 남은 14칸, 출발점 0에서 유일해 존재
+  // 유일해: 0->1->5->4->8->12->13->14->15->11->10->6->7->3
+  const PATH_BLOCKED = new Set([2, 9]);
+  const PATH_TARGET_LEN = 14;
+  let pathSeq = [0];
   let ch2Done = false;
 
-  const lightsGrid = document.getElementById("lightsGrid");
-  const lightsFeedback = document.getElementById("lightsFeedback");
-  const resetLightsBtn = document.getElementById("resetLightsBtn");
+  const pathGrid = document.getElementById("pathGrid");
+  const pathFeedback = document.getElementById("pathFeedback");
+  const resetPathBtn = document.getElementById("resetPathBtn");
   const clue2 = document.getElementById("clue2");
 
-  function toggleLight(idx) {
-    const r = Math.floor(idx / 3);
-    const c = idx % 3;
-    const targets = [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]];
-    targets.forEach(function (pt) {
-      if (pt[0] >= 0 && pt[0] < 3 && pt[1] >= 0 && pt[1] < 3) {
-        const ti = pt[0] * 3 + pt[1];
-        lights[ti] = lights[ti] ? 0 : 1;
-      }
-    });
+  function isAdjacent(a, b) {
+    const ar = Math.floor(a / 4);
+    const ac = a % 4;
+    const br = Math.floor(b / 4);
+    const bc = b % 4;
+    return Math.abs(ar - br) + Math.abs(ac - bc) === 1;
   }
 
-  function renderLights() {
-    lightsGrid.innerHTML = "";
-    lights.forEach(function (val, idx) {
+  function renderPath() {
+    pathGrid.innerHTML = "";
+    const head = pathSeq[pathSeq.length - 1];
+
+    for (let i = 0; i < 16; i++) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "light-cell" + (val ? " on" : "");
-      btn.setAttribute("aria-label", "횃불 " + (idx + 1));
-      btn.disabled = ch2Done;
-      btn.addEventListener("click", function () {
-        if (ch2Done) return;
-        toggleLight(idx);
-        const allOff = lights.every(function (v) { return v === 0; });
-        if (allOff) {
-          ch2Done = true;
-          lightsFeedback.className = "feedback ok";
-          lightsFeedback.textContent = "완료";
-          clue2.hidden = false;
-          markTabDone("ch2");
+      btn.className = "path-cell";
+
+      if (PATH_BLOCKED.has(i)) {
+        btn.classList.add("blocked");
+        btn.textContent = "✕";
+        btn.disabled = true;
+      } else {
+        const order = pathSeq.indexOf(i);
+        if (order !== -1) {
+          btn.textContent = String(order + 1);
+          if (ch2Done) {
+            btn.classList.add("done");
+          } else if (i === head) {
+            btn.classList.add("head");
+          } else {
+            btn.classList.add("visited");
+          }
         }
-        renderLights();
-      });
-      lightsGrid.appendChild(btn);
-    });
+        btn.disabled = ch2Done;
+
+        btn.addEventListener("click", (function (idx) {
+          return function () {
+            if (ch2Done) return;
+            const curHead = pathSeq[pathSeq.length - 1];
+            if (idx === curHead && pathSeq.length > 1) {
+              // 마지막 칸을 다시 누르면 한 칸 되돌리기
+              pathSeq.pop();
+            } else if (!pathSeq.includes(idx) && isAdjacent(curHead, idx)) {
+              pathSeq.push(idx);
+              if (pathSeq.length === PATH_TARGET_LEN) {
+                ch2Done = true;
+                resetPathBtn.disabled = true;
+                pathFeedback.className = "feedback ok";
+                pathFeedback.textContent = "해금 완료";
+                clue2.hidden = false;
+                markTabDone("ch2");
+              }
+            }
+            if (!ch2Done) {
+              pathFeedback.className = "feedback";
+              pathFeedback.textContent = pathSeq.length + " / " + PATH_TARGET_LEN;
+            }
+            renderPath();
+          };
+        })(i));
+      }
+
+      pathGrid.appendChild(btn);
+    }
   }
 
-  resetLightsBtn.addEventListener("click", function () {
+  resetPathBtn.addEventListener("click", function () {
     if (ch2Done) return;
-    lights = LIGHTS_INIT.slice();
-    lightsFeedback.textContent = "";
-    renderLights();
+    pathSeq = [0];
+    pathFeedback.className = "feedback";
+    pathFeedback.textContent = "1 / " + PATH_TARGET_LEN;
+    renderPath();
   });
 
-  renderLights();
+  renderPath();
 
   // =========================
   // 채널 III: 3x3 통신선 회전 연결 (Pipe Rotate)
   // =========================
-  // 0=N, 1=E, 2=S, 3=W
   const BASE_PORTS = {
-    straight: [1, 3], // 가로 (E-W)
-    corner: [1, 2]    // 우하 (E-S)
+    straight: [1, 3],
+    corner: [1, 2]
   };
-
-  // 목표 경로 예시: (0,0) W->E -> (0,1) W->S -> (1,1) N->E -> (1,2) W->S -> ...
-  // 타일 배치는 고정, 회전(0~3)만 터치로 시계 90° 회전
   const PIPE_TYPES = [
     "straight", "corner", "corner",
     "corner",   "corner", "straight",
     "corner",   "straight", "straight"
   ];
-  // 초기 회전 스크램블 (해법 존재: 예 (0,0)0->(0,1)2->(1,1)3->(1,0)0->(2,0)3->(2,1)0->(2,2)0)
   const pipeRot = [1, 0, 1, 2, 1, 1, 1, 1, 1];
   let ch3Done = false;
 
@@ -182,43 +209,6 @@
     const base = BASE_PORTS[PIPE_TYPES[idx]];
     const r = pipeRot[idx];
     return base.map(function (d) { return (d + r) % 4; });
-  }
-
-  function isPipeConnected() {
-    // 시작: (0,0)에 W(3) 포트 열려 있어야 함
-    if (!getPorts(0).includes(3)) return false;
-
-    const visited = new Set([0]);
-    const queue = [0];
-    const dirs = [
-      { d: 0, dr: -1, dc: 0, opp: 2 },
-      { d: 1, dr: 0, dc: 1, opp: 3 },
-      { d: 2, dr: 1, dc: 0, opp: 0 },
-      { d: 3, dr: 0, dc: -1, opp: 1 }
-    ];
-
-    while (queue.length > 0) {
-      const cur = queue.shift();
-      if (cur === 8 && getPorts(8).includes(1)) return true;
-
-      const r = Math.floor(cur / 3);
-      const c = cur % 3;
-      const ports = getPorts(cur);
-
-      dirs.forEach(function (info) {
-        if (!ports.includes(info.d)) return;
-        const nr = r + info.dr;
-        const nc = c + info.dc;
-        if (nr < 0 || nr >= 3 || nc < 0 || nc >= 3) return;
-        const next = nr * 3 + nc;
-        if (visited.has(next)) return;
-        if (getPorts(next).includes(info.opp)) {
-          visited.add(next);
-          queue.push(next);
-        }
-      });
-    }
-    return false;
   }
 
   function getConnectedSet() {
@@ -253,6 +243,11 @@
     return connected;
   }
 
+  function isPipeConnected() {
+    const lit = getConnectedSet();
+    return lit.has(8) && getPorts(8).includes(1);
+  }
+
   function renderPipes() {
     const lit = getConnectedSet();
     pipeGrid.innerHTML = "";
@@ -279,7 +274,7 @@
         if (isPipeConnected()) {
           ch3Done = true;
           pipeFeedback.className = "feedback ok";
-          pipeFeedback.textContent = "연결 완료";
+          pipeFeedback.textContent = "해금 완료";
           clue3.hidden = false;
           markTabDone("ch3");
         }
@@ -293,45 +288,98 @@
   renderPipes();
 
   // =========================
-  // 채널 IV: 거짓말쟁이 첩자 색출 (정답: 병)
+  // 채널 IV: 3자리 숫자야구 암호 해독 (정답: 481)
   // =========================
-  const SPY_ANSWER = "병";
-  const spyFeedback = document.getElementById("spyFeedback");
+  const BB_ANSWER = ["4", "8", "1"];
+  const bbSlots = document.getElementById("bbSlots");
+  const bbKeypad = document.getElementById("bbKeypad");
+  const bbFeedback = document.getElementById("bbFeedback");
+  const bbClearBtn = document.getElementById("bbClearBtn");
+  const bbSubmitBtn = document.getElementById("bbSubmitBtn");
+  const bbHistory = document.getElementById("bbHistory");
   const clue4 = document.getElementById("clue4");
-  const stmtBtns = document.querySelectorAll(".stmt-btn");
+
+  let bbInput = [];
   let ch4Done = false;
-  let spyCooldown = null;
 
-  stmtBtns.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      if (ch4Done || spyCooldown) return;
-      const g = btn.getAttribute("data-guard");
-      stmtBtns.forEach(function (b) { b.classList.remove("wrong"); });
-
-      if (g === SPY_ANSWER) {
-        ch4Done = true;
-        btn.classList.add("correct");
-        stmtBtns.forEach(function (b) { b.disabled = true; });
-        spyFeedback.className = "feedback ok";
-        spyFeedback.textContent = "색출 완료";
-        clue4.hidden = false;
-        markTabDone("ch4");
-      } else {
-        btn.classList.add("wrong");
-        let left = 5;
-        spyFeedback.className = "feedback error";
-        spyFeedback.textContent = "오답 · " + left + "s";
-        spyCooldown = setInterval(function () {
-          left -= 1;
-          if (left <= 0) {
-            clearInterval(spyCooldown);
-            spyCooldown = null;
-            spyFeedback.textContent = "";
-          } else {
-            spyFeedback.textContent = "오답 · " + left + "s";
-          }
-        }, 1000);
-      }
+  function renderBb() {
+    const slotEls = bbSlots.querySelectorAll(".bb-slot");
+    slotEls.forEach(function (el, idx) {
+      const v = bbInput[idx];
+      el.textContent = v !== undefined ? v : "_";
+      el.classList.toggle("filled", v !== undefined);
     });
+
+    bbKeypad.querySelectorAll(".bb-key").forEach(function (btn) {
+      const d = btn.getAttribute("data-digit");
+      btn.disabled = ch4Done || bbInput.includes(d) || bbInput.length >= 3;
+    });
+
+    bbClearBtn.disabled = ch4Done || bbInput.length === 0;
+    bbSubmitBtn.disabled = ch4Done || bbInput.length !== 3;
+  }
+
+  for (let d = 0; d <= 9; d++) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "bb-key";
+    btn.setAttribute("data-digit", String(d));
+    btn.textContent = String(d);
+    btn.addEventListener("click", function () {
+      if (ch4Done || bbInput.length >= 3 || bbInput.includes(String(d))) return;
+      bbInput.push(String(d));
+      bbFeedback.textContent = "";
+      bbFeedback.className = "feedback";
+      renderBb();
+    });
+    bbKeypad.appendChild(btn);
+  }
+
+  bbClearBtn.addEventListener("click", function () {
+    if (ch4Done) return;
+    bbInput = [];
+    renderBb();
   });
+
+  bbSubmitBtn.addEventListener("click", function () {
+    if (ch4Done || bbInput.length !== 3) return;
+    let strikes = 0;
+    let balls = 0;
+    bbInput.forEach(function (digit, idx) {
+      if (digit === BB_ANSWER[idx]) strikes += 1;
+      else if (BB_ANSWER.includes(digit)) balls += 1;
+    });
+
+    const guessStr = bbInput.join("");
+    const row = document.createElement("div");
+    row.className = "bb-row";
+
+    let resText = strikes + "S " + balls + "B";
+    let resClass = "bb-res";
+    if (strikes === 3) {
+      resText = "3S";
+      resClass = "bb-res win";
+    } else if (strikes === 0 && balls === 0) {
+      resText = "OUT";
+      resClass = "bb-res out";
+    }
+
+    row.innerHTML =
+      '<span class="bb-guess">' + guessStr + '</span>' +
+      '<span class="' + resClass + '">' + resText + '</span>';
+    bbHistory.insertBefore(row, bbHistory.firstChild);
+
+    if (strikes === 3) {
+      ch4Done = true;
+      bbFeedback.className = "feedback ok";
+      bbFeedback.textContent = "해금 완료";
+      clue4.hidden = false;
+      markTabDone("ch4");
+    } else {
+      bbInput = [];
+    }
+    renderBb();
+  });
+
+  renderBb();
 })();
