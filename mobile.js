@@ -1,12 +1,14 @@
 (function () {
   "use strict";
 
-  // 팀 번호 표시
+  // 팀 번호 표시 (쿼리가 있을 때만 팀명 표시)
   const params = new URLSearchParams(window.location.search);
-  const team = params.get("team") || "1";
+  const team = params.get("team");
   const mobileTeamLabel = document.getElementById("mobileTeamLabel");
-  if (["1", "2", "3", "4"].includes(team)) {
+  if (team && ["1", "2", "3", "4"].includes(team)) {
     mobileTeamLabel.textContent = team + "팀";
+  } else {
+    mobileTeamLabel.textContent = "FIELD LOG";
   }
 
   // =========================
@@ -69,7 +71,7 @@
       { deg: 90, kind: "tent", name: "천막" },
       { deg: 120, kind: "wall", name: "성벽" },
       { deg: 150, kind: "oasis", name: "오아시스" },
-      { deg: 180, kind: "temple", name: "성전", isStart: true },
+      { deg: 180, kind: "temple", name: "성전" },
       { deg: 210, kind: "wall", name: "성벽" },
       { deg: 240, kind: "wall", name: "성벽" },
       { deg: 270, kind: "sea", name: "바다" },
@@ -109,7 +111,7 @@
       // 각도 텍스트 (바깥쪽)
       const degX = cx + Math.cos(rad) * 179;
       const degY = cy + Math.sin(rad) * 179;
-      const degColor = p.isStart ? "#d69838" : "#8f8b80";
+      const degColor = "#8f8b80";
 
       html +=
         '<text x="' + degX.toFixed(1) + '" y="' + (degY + 4).toFixed(1) +
@@ -120,10 +122,10 @@
       // 거점 노드
       const nx = cx + Math.cos(rad) * 126;
       const ny = cy + Math.sin(rad) * 126;
-      const nodeStroke = p.isStart ? "#d69838" : "#464942";
-      const nodeStrokeW = p.isStart ? "1.8" : "1";
-      const glyphColor = p.isStart ? "#d69838" : "#e3dfd5";
-      const labelColor = p.isStart ? "#d69838" : "#8f8b80";
+      const nodeStroke = "#464942";
+      const nodeStrokeW = "1";
+      const glyphColor = "#e3dfd5";
+      const labelColor = "#8f8b80";
 
       html +=
         '<circle cx="' + nx.toFixed(1) + '" cy="' + ny.toFixed(1) +
