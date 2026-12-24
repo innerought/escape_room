@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수상한 무전기 - 사도 바울 구출 작전</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="tablet-wrap">
+    <!-- 상단 바 -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">STAGE 1-1</span>
+        <h1>📡 수상한 무전기</h1>
+      </div>
+      <div class="topbar-controls">
+        <select id="teamSelect" class="team-select" aria-label="팀 선택">
+          <option value="1">1팀 무전기</option>
+          <option value="2">2팀 무전기</option>
+          <option value="3">3팀 무전기</option>
+          <option value="4">4팀 무전기</option>
+        </select>
+        <div id="timerBox" class="timer-box">00:00</div>
+        <button id="soundToggleBtn" class="icon-btn" type="button">🔊 효과음 켜짐</button>
+      </div>
+    </header>
+
+    <!-- 메인 2단 그리드 -->
+    <main class="tablet-grid">
+      <!-- 왼쪽: 휴대폰 단서 접속용 QR -->
+      <aside class="qr-panel">
+        <h2>📱 휴대폰으로 단서 보기</h2>
+        <p class="qr-desc">
+          팀원들과 문제를 나눠서 풀어보세요! 휴대폰 카메라로 아래 QR코드를 찍으면 3가지 단서가 열립니다.
+        </p>
+
+        <div id="qrBox" class="qr-frame" title="누르면 크게 보입니다"></div>
+        <span class="qr-hint">QR코드를 터치하면 크게 볼 수 있어요</span>
+
+        <div id="localNotice" class="local-notice" style="display: none;">
+          지금은 내 컴퓨터 파일로 열려 있어요. 깃허브에 올리면 휴대폰으로 바로 찍어서 들어갈 수 있습니다!
+        </div>
+
+        <div class="qr-actions">
+          <a id="previewClueLink" class="sub-link-btn" href="clue.html?team=1" target="_blank" rel="noopener">
+            🔎 휴대폰 단서 화면 미리보기
+          </a>
+          <button id="editUrlBtn" class="icon-btn" type="button">
+            ⚙️ QR 연결 주소 확인 및 변경
+          </button>
+        </div>
+      </aside>
+
+      <!-- 오른쪽: 아날로그 무전기 다이얼 본체 -->
+      <section class="radio-console">
+        <!-- 상단 전파 수신창 -->
+        <div class="signal-monitor">
+          <div class="monitor-header">
+            <span id="statusPill" class="status-pill">
+              <span class="pulse-dot"></span>
+              <span id="statusText">신호 약함 (지지직거림)</span>
+            </span>
+            <button id="noiseTestBtn" class="icon-btn" type="button">📻 무전 잡음 들어보기</button>
+          </div>
+
+          <canvas id="waveCanvas" class="wave-canvas" width="760" height="64"></canvas>
+
+          <div id="voiceBox" class="voice-box">
+            "치직... 아, 아! 들리십니까?! 여기는 다메섹... 바울 선생님이 위험합니... 치직... 다이얼 3개를 맞춰서 신호를 잡아주세..."
+          </div>
+        </div>
+
+        <!-- 중앙 다이얼 3개 -->
+        <div id="dialsSection" class="dials-grid">
+          <!-- 다이얼 1: 연도 -->
+          <div class="dial-card">
+            <span class="dial-step-tag">1번 단서</span>
+            <div class="dial-title">연도 맞추기</div>
+            <div class="digital-readout">
+              <small>서기 </small><span id="yearValue">50</span><small> 년</small>
+            </div>
+
+            <div id="yearKnobStage" class="knob-stage" aria-label="연도 다이얼">
+              <div class="knob-ring"></div>
+              <div id="yearKnob" class="rotary-knob">
+                <div class="knob-indicator"></div>
+              </div>
+            </div>
+
+            <div class="step-btns">
+              <button class="step-btn" type="button" data-dial="year" data-step="-10">-10</button>
+              <button class="step-btn" type="button" data-dial="year" data-step="-1">-1</button>
+              <button class="step-btn" type="button" data-dial="year" data-step="1">+1</button>
+              <button class="step-btn" type="button" data-dial="year" data-step="10">+10</button>
+            </div>
+          </div>
+
+          <!-- 다이얼 2: 나침반 방향 각도 -->
+          <div class="dial-card">
+            <span class="dial-step-tag">2번 단서</span>
+            <div class="dial-title">방향 각도 맞추기</div>
+            <div class="digital-readout">
+              <small>나침반 </small><span id="angleValue">180</span><small>°</small>
+            </div>
+
+            <div id="angleKnobStage" class="knob-stage" aria-label="방향 각도 나침반">
+              <div class="compass-face">
+                <span class="compass-label north">0°</span>
+                <span class="compass-label east">90°</span>
+                <span class="compass-label south">180°</span>
+                <span class="compass-label west">270°</span>
+              </div>
+              <div id="compassNeedleWrap" class="compass-needle-wrap" style="transform: rotate(180deg);">
+                <div class="compass-needle">
+                  <div class="needle-north"></div>
+                  <div class="needle-south"></div>
+                </div>
+                <div class="compass-center-cap"></div>
+              </div>
+            </div>
+
+            <div class="step-btns">
+              <button class="step-btn" type="button" data-dial="angle" data-step="-30">◀ 돌리기</button>
+              <button class="step-btn" type="button" data-dial="angle" data-step="30">돌리기 ▶</button>
+            </div>
+          </div>
+
+          <!-- 다이얼 3: 라디오 주파수 -->
+          <div class="dial-card">
+            <span class="dial-step-tag">3번 단서</span>
+            <div class="dial-title">라디오 주파수 맞추기</div>
+            <div class="digital-readout">
+              <small>FM </small><span id="freqValue">88.0</span><small> MHz</small>
+            </div>
+
+            <div id="freqKnobStage" class="knob-stage" aria-label="주파수 다이얼">
+              <div class="knob-ring"></div>
+              <div id="freqKnob" class="rotary-knob">
+                <div class="knob-indicator"></div>
+              </div>
+            </div>
+
+            <div class="fm-scale-bar">
+              <span>88</span>
+              <span>93</span>
+              <span>98</span>
+              <span>103</span>
+              <span>108</span>
+              <div id="fmPointer" class="fm-pointer"></div>
+            </div>
+
+            <div class="step-btns">
+              <button class="step-btn" type="button" data-dial="freq" data-step="-1.0">-1.0</button>
+              <button class="step-btn" type="button" data-dial="freq" data-step="-0.1">-0.1</button>
+              <button class="step-btn" type="button" data-dial="freq" data-step="0.1">+0.1</button>
+              <button class="step-btn" type="button" data-dial="freq" data-step="1.0">+1.0</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 연결 버튼 및 안내 -->
+        <div class="connect-footer">
+          <div id="feedbackBanner" class="feedback-banner"></div>
+          <button id="connectBtn" class="connect-btn" type="button">📡 무전 연결하기</button>
+        </div>
+
+        <!-- 정답 달성 시 열리는 무전 메시지 카드 -->
+        <div id="missionClearCard" class="mission-clear-card">
+          <div class="clear-title">✅ 무전 연결 성공! (서기 37년 / 60° / 94.7 MHz)</div>
+          <div class="dialogue-line">
+            <strong>디모데:</strong> "아! 드디어 목소리가 또렷하게 들립니다! 저는 지금 사도 바울 선생님과 함께 다메섹 성 안에 숨어 있는 디모데입니다!"
+          </div>
+          <div class="dialogue-line">
+            <strong>디모데:</strong> "지금 성문 밖은 군인들에게 완전히 포위됐어요. 밤에 성벽 창문으로 <strong>광주리</strong>를 내려서 바울 선생님을 탈출시켜야 하는데, 경비병들의 횃불 감시가 너무 심합니다!"
+          </div>
+          <div class="next-envelope-box">
+            ✉️ 다음 행동: 테이블 위에 있는 [1번 봉투]를 지금 바로 열어주세요!
+          </div>
+          <button id="resetGameBtn" class="icon-btn" type="button" style="align-self: flex-end;">
+            🔄 처음 상태로 다시 테스트하기
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- QR 크게 보기 & 주소 변경 모달 -->
+  <div id="qrModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 style="color: var(--amber-bright);">📱 휴대폰 단서 접속 QR코드</h3>
+      <div id="modalQrBox" class="modal-qr-big"></div>
+      <p style="font-size: 0.85rem; color: var(--text-sub); word-break: keep-all;">
+        깃허브 페이지에 올리면 그 주소가 아래에 자동으로 들어갑니다. 직접 주소를 바꿔서 테스트할 수도 있어요.
+      </p>
+      <input id="customUrlInput" class="url-input" type="text" />
+      <div style="display: flex; gap: 8px; width: 100%;">
+        <button id="applyUrlBtn" class="step-btn" type="button" style="padding: 10px;">주소 적용</button>
+        <button id="closeModalBtn" class="step-btn" type="button" style="padding: 10px; background: #475569;">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
