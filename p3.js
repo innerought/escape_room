@@ -3,12 +3,17 @@
 
   const tabBtns = document.querySelectorAll(".tab-btn");
   const panels = document.querySelectorAll(".ch-panel");
+  let ch2RuleShown = false;
 
   tabBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
       const target = btn.getAttribute("data-tab");
       tabBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
       panels.forEach(function (p) { p.classList.toggle("active", p.id === target); });
+      if (target === "ch2" && !ch2RuleShown) {
+        ch2RuleShown = true;
+        openLightsRuleModal();
+      }
     });
   });
 
@@ -96,95 +101,82 @@
   renderSudoku();
 
   // =========================
-  // 채널 II: 4x4 한붓그리기 순찰로
+  // 채널 II: 3x3 횃불 끄기 (Lights Out)
   // =========================
-  // 장애물: idx 2=(0,2), idx 9=(2,1) -> 남은 14칸, 출발점 0에서 유일해 존재
-  // 유일해: 0->1->5->4->8->12->13->14->15->11->10->6->7->3
-  const PATH_BLOCKED = new Set([2, 9]);
-  const PATH_TARGET_LEN = 14;
-  let pathSeq = [0];
+  // 모두 꺼진 상태에서 [0, 2, 3, 5, 7] 5곳 토글 역산 (최소 5회 유일해)
+  const LIGHTS_INIT = [0, 0, 0, 0, 1, 0, 0, 1, 0];
+  let lights = LIGHTS_INIT.slice();
   let ch2Done = false;
 
-  const pathGrid = document.getElementById("pathGrid");
-  const pathFeedback = document.getElementById("pathFeedback");
-  const resetPathBtn = document.getElementById("resetPathBtn");
+  const lightsGrid = document.getElementById("lightsGrid");
+  const lightsFeedback = document.getElementById("lightsFeedback");
+  const lightsRuleBtn = document.getElementById("lightsRuleBtn");
+  const resetLightsBtn = document.getElementById("resetLightsBtn");
+  const lightsRuleModal = document.getElementById("lightsRuleModal");
+  const closeLightsRuleBtn = document.getElementById("closeLightsRuleBtn");
   const clue2 = document.getElementById("clue2");
 
-  function isAdjacent(a, b) {
-    const ar = Math.floor(a / 4);
-    const ac = a % 4;
-    const br = Math.floor(b / 4);
-    const bc = b % 4;
-    return Math.abs(ar - br) + Math.abs(ac - bc) === 1;
+  function openLightsRuleModal() {
+    lightsRuleModal.classList.add("open");
   }
 
-  function renderPath() {
-    pathGrid.innerHTML = "";
-    const head = pathSeq[pathSeq.length - 1];
-
-    for (let i = 0; i < 16; i++) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "path-cell";
-
-      if (PATH_BLOCKED.has(i)) {
-        btn.classList.add("blocked");
-        btn.textContent = "✕";
-        btn.disabled = true;
-      } else {
-        const order = pathSeq.indexOf(i);
-        if (order !== -1) {
-          btn.textContent = String(order + 1);
-          if (ch2Done) {
-            btn.classList.add("done");
-          } else if (i === head) {
-            btn.classList.add("head");
-          } else {
-            btn.classList.add("visited");
-          }
-        }
-        btn.disabled = ch2Done;
-
-        btn.addEventListener("click", (function (idx) {
-          return function () {
-            if (ch2Done) return;
-            const curHead = pathSeq[pathSeq.length - 1];
-            if (idx === curHead && pathSeq.length > 1) {
-              // 마지막 칸을 다시 누르면 한 칸 되돌리기
-              pathSeq.pop();
-            } else if (!pathSeq.includes(idx) && isAdjacent(curHead, idx)) {
-              pathSeq.push(idx);
-              if (pathSeq.length === PATH_TARGET_LEN) {
-                ch2Done = true;
-                resetPathBtn.disabled = true;
-                pathFeedback.className = "feedback ok";
-                pathFeedback.textContent = "해금 완료";
-                clue2.hidden = false;
-                markTabDone("ch2");
-              }
-            }
-            if (!ch2Done) {
-              pathFeedback.className = "feedback";
-              pathFeedback.textContent = pathSeq.length + " / " + PATH_TARGET_LEN;
-            }
-            renderPath();
-          };
-        })(i));
-      }
-
-      pathGrid.appendChild(btn);
-    }
+  function closeLightsRuleModal() {
+    lightsRuleModal.classList.remove("open");
   }
 
-  resetPathBtn.addEventListener("click", function () {
-    if (ch2Done) return;
-    pathSeq = [0];
-    pathFeedback.className = "feedback";
-    pathFeedback.textContent = "1 / " + PATH_TARGET_LEN;
-    renderPath();
+  lightsRuleBtn.addEventListener("click", openLightsRuleModal);
+  closeLightsRuleBtn.addEventListener("click", closeLightsRuleModal);
+  lightsRuleModal.addEventListener("click", function (e) {
+    if (e.target === lightsRuleModal) closeLightsRuleModal();
   });
 
-  renderPath();
+  function toggleLight(idx) {
+    const r = Math.floor(idx / 3);
+    const c = idx % 3;
+    const targets = [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]];
+    targets.forEach(function (pt) {
+      if (pt[0] >= 0 && pt[0] < 3 && pt[1] >= 0 && pt[1] < 3) {
+        const ti = pt[0] * 3 + pt[1];
+        lights[ti] = lights[ti] ? 0 : 1;
+      }
+    });
+  }
+
+  function renderLights() {
+    lightsGrid.innerHTML = "";
+    lights.forEach(function (val, idx) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "light-cell" + (val ? " on" : "");
+      btn.setAttribute("aria-label", "횃불 " + (idx + 1));
+      btn.disabled = ch2Done;
+      btn.addEventListener("click", function () {
+        if (ch2Done) return;
+        toggleLight(idx);
+        const allOff = lights.every(function (v) { return v === 0; });
+        if (allOff) {
+          ch2Done = true;
+          resetLightsBtn.disabled = true;
+          lightsFeedback.className = "feedback ok";
+          lightsFeedback.textContent = "해금 완료";
+          clue2.hidden = false;
+          markTabDone("ch2");
+        }
+        renderLights();
+      });
+      lightsGrid.appendChild(btn);
+    });
+  }
+
+  resetLightsBtn.addEventListener("click", function () {
+    if (ch2Done) return;
+    lights = LIGHTS_INIT.slice();
+    lightsFeedback.className = "feedback";
+    lightsFeedback.textContent = "";
+    renderLights();
+  });
+
+  renderLights();
 
   // =========================
   // 채널 III: 3x3 통신선 회전 연결 (Pipe Rotate)

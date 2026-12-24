@@ -36,13 +36,16 @@
       </div>
     </section>
 
-    <!-- [채널 II] 4x4 한붓그리기 순찰로 -->
+    <!-- [채널 II] 3x3 횃불 끄기 (Lights Out) -->
     <section id="ch2" class="ch-panel">
-      <div class="puzzle-title">14칸 모두 밟기</div>
-      <div id="pathGrid" class="path-grid" aria-label="4x4 한붓그리기 순찰로"></div>
+      <div class="puzzle-title">횃불 전부 끄기</div>
+      <div id="lightsGrid" class="lights-grid" aria-label="3x3 횃불 격자"></div>
       <div class="action-row">
-        <span id="pathFeedback" class="feedback">1 / 14</span>
-        <button id="resetPathBtn" class="ghost-btn" type="button">초기화</button>
+        <span id="lightsFeedback" class="feedback"></span>
+        <div class="row-btns">
+          <button id="lightsRuleBtn" class="ghost-btn" type="button">규칙</button>
+          <button id="resetLightsBtn" class="ghost-btn" type="button">초기화</button>
+        </div>
       </div>
       <div id="clue2" class="clue-box" hidden>
         <div class="clue-head">서쪽 성벽 순찰병</div>
@@ -52,12 +55,12 @@
       </div>
     </section>
 
-    <!-- [채널 III] 3x3 통신선 회전 연결 -->
+    <!-- [채널 III] 3x3 비밀 수로 연결 -->
     <section id="ch3" class="ch-panel">
-      <div class="puzzle-title">통신선 연결</div>
+      <div class="puzzle-title">비밀 수로 연결</div>
       <div class="pipe-wrap">
         <span class="pipe-io pipe-in">IN</span>
-        <div id="pipeGrid" class="pipe-grid" aria-label="3x3 통신선"></div>
+        <div id="pipeGrid" class="pipe-grid" aria-label="3x3 비밀 수로"></div>
         <span class="pipe-io pipe-out">OUT</span>
       </div>
       <div class="action-row">
@@ -99,6 +102,20 @@
         </p>
       </div>
     </section>
+  </div>
+
+  <!-- 채널 II 횃불 끄기 규칙 팝업 -->
+  <div id="lightsRuleModal" class="rule-modal-backdrop" role="dialog" aria-modal="true" aria-label="횃불 끄기 규칙">
+    <div class="rule-modal-sheet">
+      <div class="rule-modal-head">
+        <span>규칙</span>
+        <button id="closeLightsRuleBtn" class="rule-close-btn" type="button">닫기</button>
+      </div>
+      <div class="rule-modal-body">
+        <p>칸을 누르면 <strong>선택한 칸</strong>과 <strong>상·하·좌·우 인접한 칸</strong>의 불이 반대로 바뀝니다. (켜짐 ↔ 꺼짐)</p>
+        <p>9칸의 횃불을 모두 끄면 첩보가 해금됩니다.</p>
+      </div>
+    </div>
   </div>
 
   <script src="p3.js"></script>

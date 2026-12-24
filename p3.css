@@ -260,54 +260,94 @@ button {
   cursor: default;
 }
 
-/* 채널 II: 4x4 한붓그리기 순찰로 */
-.path-grid {
+/* 채널 II: 3x3 횃불 끄기 (Lights Out) */
+.lights-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
   width: 100%;
-  max-width: 300px;
+  max-width: 270px;
   margin: 0 auto;
-  border-top: 1px solid var(--line-strong);
-  border-left: 1px solid var(--line-strong);
 }
 
-.path-cell {
+.light-cell {
   aspect-ratio: 1;
   background: var(--bg-inset);
-  border: none;
-  border-right: 1px solid var(--line-strong);
-  border-bottom: 1px solid var(--line-strong);
+  border: 1px solid var(--line-strong);
   border-radius: 0;
-  font-family: var(--font-mono);
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--ink-dim);
   cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
 }
 
-.path-cell.blocked {
-  background: #2b2d28;
-  color: var(--ink-dim);
+.light-cell.on {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+.light-cell:disabled {
   cursor: default;
 }
 
-.path-cell.visited {
-  background: #2d2618;
+/* 규칙 팝업 (이중박스·캡슐 없는 직각 평면 모달) */
+.rule-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 11, 9, 0.84);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.rule-modal-backdrop.open {
+  display: flex;
+}
+
+.rule-modal-sheet {
+  width: 100%;
+  max-width: 340px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rule-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+  font-weight: 800;
   color: var(--amber);
 }
 
-.path-cell.head {
-  background: var(--amber);
-  color: var(--bg-inset);
+.rule-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--ink-sub);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.path-cell.done {
-  background: var(--green);
-  color: var(--bg-inset);
+.rule-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: var(--ink);
+  word-break: keep-all;
 }
 
-.path-cell:disabled {
-  cursor: default;
+.rule-modal-body strong {
+  color: var(--amber);
 }
 
 /* 채널 III: 3x3 통신선 회전 연결 */
