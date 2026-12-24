@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3 · 첩보 채널</title>
+  <link rel="stylesheet" href="p3.css" />
+</head>
+<body>
+  <div class="sheet">
+    <header class="topbar">
+      <span class="top-stage">3</span>
+      <span class="top-label">첩보 채널</span>
+    </header>
+
+    <nav class="tabs-bar" aria-label="채널 선택">
+      <button class="tab-btn active" type="button" data-tab="ch1">I<span class="done-dot" hidden></span></button>
+      <button class="tab-btn" type="button" data-tab="ch2">II<span class="done-dot" hidden></span></button>
+      <button class="tab-btn" type="button" data-tab="ch3">III<span class="done-dot" hidden></span></button>
+      <button class="tab-btn" type="button" data-tab="ch4">IV<span class="done-dot" hidden></span></button>
+    </nav>
+
+    <!-- [채널 I] 4x4 미니 스도쿠 -->
+    <section id="ch1" class="ch-panel active">
+      <div class="puzzle-title">4×4 스도쿠</div>
+      <div id="sudokuGrid" class="sudoku-grid" aria-label="4x4 스도쿠"></div>
+      <div class="action-row">
+        <span id="sudokuFeedback" class="feedback"></span>
+        <button id="checkSudokuBtn" class="primary-btn" type="button">확인</button>
+      </div>
+      <div id="clue1" class="clue-box" hidden>
+        <div class="clue-head">해금 · 가로줄 매복 분대 수</div>
+        <div class="clue-line">1행 : 2</div>
+        <div class="clue-line">2행 : 1</div>
+        <div class="clue-line">3행 : 2</div>
+        <div class="clue-line">4행 : 1</div>
+        <div class="clue-line">5행 : 2</div>
+      </div>
+    </section>
+
+    <!-- [채널 II] 3x3 횃불 끄기 (Lights Out) -->
+    <section id="ch2" class="ch-panel">
+      <div class="puzzle-title">횃불 전부 끄기</div>
+      <div id="lightsGrid" class="lights-grid" aria-label="3x3 횃불 격자"></div>
+      <div class="action-row">
+        <span id="lightsFeedback" class="feedback"></span>
+        <button id="resetLightsBtn" class="ghost-btn" type="button">초기화</button>
+      </div>
+      <div id="clue2" class="clue-box" hidden>
+        <div class="clue-head">해금 · 세로줄 매복 분대 수</div>
+        <div class="clue-line">A열 : 2</div>
+        <div class="clue-line">B열 : 1</div>
+        <div class="clue-line">C열 : 2</div>
+        <div class="clue-line">D열 : 2</div>
+        <div class="clue-line">E열 : 1</div>
+      </div>
+    </section>
+
+    <!-- [채널 III] 3x3 통신선 회전 연결 -->
+    <section id="ch3" class="ch-panel">
+      <div class="puzzle-title">통신선 연결</div>
+      <div class="pipe-wrap">
+        <span class="pipe-io pipe-in">IN</span>
+        <div id="pipeGrid" class="pipe-grid" aria-label="3x3 통신선"></div>
+        <span class="pipe-io pipe-out">OUT</span>
+      </div>
+      <div class="action-row">
+        <span id="pipeFeedback" class="feedback"></span>
+      </div>
+      <div id="clue3" class="clue-box" hidden>
+        <div class="clue-head">해금 · 배치 규칙</div>
+        <div class="clue-line">자객 분대끼리는 상하좌우로 인접할 수 없다.</div>
+        <div class="clue-line">성채(A1)·성문(E5)에는 매복할 수 없다.</div>
+      </div>
+    </section>
+
+    <!-- [채널 IV] 거짓말쟁이 첩자 색출 -->
+    <section id="ch4" class="ch-panel">
+      <div class="puzzle-title">거짓말하는 첩자 1명</div>
+      <div class="stmt-list">
+        <button class="stmt-btn" type="button" data-guard="갑">
+          <span class="guard-name">갑</span>
+          <span class="guard-say">"나는 첩자가 아니다."</span>
+        </button>
+        <button class="stmt-btn" type="button" data-guard="을">
+          <span class="guard-name">을</span>
+          <span class="guard-say">"병이 첩자다."</span>
+        </button>
+        <button class="stmt-btn" type="button" data-guard="병">
+          <span class="guard-name">병</span>
+          <span class="guard-say">"을이 거짓말을 하고 있다."</span>
+        </button>
+        <button class="stmt-btn" type="button" data-guard="정">
+          <span class="guard-name">정</span>
+          <span class="guard-say">"을은 진실을 말한다."</span>
+        </button>
+      </div>
+      <div class="action-row">
+        <span id="spyFeedback" class="feedback"></span>
+      </div>
+      <div id="clue4" class="clue-box" hidden>
+        <div class="clue-head">해금 · 목격자 진술</div>
+        <div class="clue-line">E1 · A2 · C2에는 자객이 없다.</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="p3.js"></script>
+</body>
+</html>

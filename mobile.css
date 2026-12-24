@@ -110,20 +110,8 @@ input {
 }
 
 /* =========================
-   탭 I: 로마 숫자
+   탭 I: 숫자 추론
    ========================= */
-.roman-legend {
-  display: flex;
-  justify-content: space-between;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--ink-sub);
-  letter-spacing: 0.04em;
-}
-
 .eq-list {
   display: flex;
   flex-direction: column;
