@@ -1,0 +1,456 @@
+:root {
+  --bg: #141513;
+  --bg-inset: #0e0f0d;
+  --line: #2c2f2a;
+  --line-strong: #464942;
+  --ink: #e3dfd5;
+  --ink-sub: #8f8b80;
+  --ink-dim: #5c5950;
+  --amber: #d69838;
+  --crimson: #b84038;
+  --green: #58a368;
+  --font-sans: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "Consolas", "Menlo", "Monaco", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.45;
+}
+
+button,
+input {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* 단일 평면 시트 */
+.sheet {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 상단 바 */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+}
+
+.team-label {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+}
+
+.stage-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--amber);
+  letter-spacing: 0.08em;
+}
+
+/* 탭 바 (박스 없음, 하단 밑줄 인디케이터) */
+.tabs-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 14px 0;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink-dim);
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  color: var(--amber);
+  border-bottom-color: var(--amber);
+}
+
+/* 섹션 */
+.clue-panel {
+  display: none;
+  padding: 24px 20px 44px;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.clue-panel.active {
+  display: flex;
+}
+
+/* =========================
+   탭 I: 로마 숫자
+   ========================= */
+.roman-legend {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink-sub);
+  letter-spacing: 0.04em;
+}
+
+.eq-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.eq-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.eq-expr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--ink);
+}
+
+.sym-icon {
+  width: 28px;
+  height: 28px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.sym-icon.small {
+  width: 22px;
+  height: 22px;
+  color: var(--ink-sub);
+}
+
+.op {
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  color: var(--ink-sub);
+}
+
+.eq-val {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.eq-sign {
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  color: var(--ink-dim);
+}
+
+.roman-num {
+  font-family: var(--font-mono);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--amber);
+}
+
+.eq-question {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--amber);
+  color: var(--amber);
+}
+
+.q-ad {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-right: 4px;
+}
+
+.eq-question .op {
+  color: var(--amber);
+}
+
+.q-mark {
+  font-family: var(--font-mono);
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.memo-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  padding-top: 8px;
+}
+
+.memo-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 6px;
+}
+
+.memo-cell input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--ink);
+}
+
+.memo-cell input:focus {
+  outline: none;
+  color: var(--amber);
+}
+
+/* =========================
+   탭 II: 나침반 지도
+   ========================= */
+.compass-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.compass-svg {
+  width: 100%;
+  max-width: 390px;
+  height: auto;
+  display: block;
+}
+
+.route-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.route-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 14px 2px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.96rem;
+  word-break: keep-all;
+}
+
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--amber);
+  flex-shrink: 0;
+}
+
+/* =========================
+   탭 III: 모스 부호
+   ========================= */
+.morse-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.morse-lamp {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #2c2f2a;
+  border: 1px solid var(--line-strong);
+  transition: background 0.04s, border-color 0.04s;
+}
+
+.morse-lamp.on {
+  background: var(--amber);
+  border-color: var(--ink);
+}
+
+.player-state {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-sub);
+  letter-spacing: 0.06em;
+}
+
+.digit-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 0;
+}
+
+.digit-slot {
+  width: 58px;
+  border-bottom: 2px solid var(--line-strong);
+  padding-bottom: 6px;
+  transition: border-color 0.12s;
+}
+
+.digit-slot.playing {
+  border-bottom-color: var(--amber);
+}
+
+.digit-slot input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.digit-slot.playing input {
+  color: var(--amber);
+}
+
+.digit-slot input::placeholder {
+  color: var(--ink-dim);
+}
+
+.digit-slot input:focus {
+  outline: none;
+  color: var(--amber);
+}
+
+.digit-dot {
+  font-family: var(--font-mono);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+.digit-unit {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: var(--ink-sub);
+  margin-left: 4px;
+}
+
+.player-actions {
+  display: flex;
+  border-top: 1px solid var(--line-strong);
+  border-left: 1px solid var(--line-strong);
+}
+
+.act-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  padding: 13px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.act-btn.primary {
+  background: var(--amber);
+  color: var(--bg-inset);
+}
+
+.act-btn.stop {
+  color: var(--crimson);
+}
+
+.act-btn[hidden] {
+  display: none;
+}
+
+.morse-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.morse-row {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 13px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  text-align: left;
+}
+
+.morse-row:active,
+.morse-row.active-sample {
+  border-bottom-color: var(--amber);
+}
+
+.morse-row.active-sample .morse-num,
+.morse-row.active-sample .morse-code {
+  color: var(--amber);
+}
+
+.morse-num {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.morse-code {
+  font-family: var(--font-mono);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink-sub);
+}

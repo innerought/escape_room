@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1-1</title>
+  <link rel="stylesheet" href="mobile.css" />
+</head>
+<body>
+  <div class="sheet">
+    <!-- 상단 바 -->
+    <header class="topbar">
+      <span id="mobileTeamLabel" class="team-label">1팀</span>
+      <span class="stage-label">1-1</span>
+    </header>
+
+    <!-- 탭 바 -->
+    <nav class="tabs-bar" aria-label="단서 탭">
+      <button class="tab-btn active" type="button" data-tab="tab1">I</button>
+      <button class="tab-btn" type="button" data-tab="tab2">II</button>
+      <button class="tab-btn" type="button" data-tab="tab3">III</button>
+    </nav>
+
+    <!-- [탭 I] 로마 숫자 (정답: 37) -->
+    <section id="tab1" class="clue-panel active">
+      <div class="roman-legend">
+        <span>I = 1</span>
+        <span>V = 5</span>
+        <span>X = 10</span>
+        <span>L = 50</span>
+      </div>
+
+      <div class="eq-list">
+        <div class="eq-row">
+          <div class="eq-expr">
+            <svg class="sym-icon" viewBox="0 0 24 24" aria-label="검"><path d="M18.5 3.5L20.5 5.5L10 16L8 14L18.5 3.5ZM6.5 12.5L11.5 17.5M5 19L8.5 15.5M4 20L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" fill="none"/></svg>
+            <span class="op">+</span>
+            <svg class="sym-icon" viewBox="0 0 24 24" aria-label="검"><path d="M18.5 3.5L20.5 5.5L10 16L8 14L18.5 3.5ZM6.5 12.5L11.5 17.5M5 19L8.5 15.5M4 20L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" fill="none"/></svg>
+          </div>
+          <div class="eq-val"><span class="eq-sign">=</span><span class="roman-num">XVI</span></div>
+        </div>
+
+        <div class="eq-row">
+          <div class="eq-expr">
+            <svg class="sym-icon" viewBox="0 0 24 24" aria-label="방패"><path d="M12 3L5 6V11.5C5 16 8 19.5 12 21C16 19.5 19 16 19 11.5V6L12 3Z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 7V17M8.5 11H15.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+            <span class="op">−</span>
+            <svg class="sym-icon" viewBox="0 0 24 24" aria-label="검"><path d="M18.5 3.5L20.5 5.5L10 16L8 14L18.5 3.5ZM6.5 12.5L11.5 17.5M5 19L8.5 15.5M4 20L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" fill="none"/></svg>
+          </div>
+          <div class="eq-val"><span class="eq-sign">=</span><span class="roman-num">XXIV</span></div>
+        </div>
+
+        <div class="eq-row">
+          <div class="eq-expr">
+            <svg class="sym-icon" viewBox="0 0 24 24" aria-label="방패"><path d="M12 3L5 6V11.5C5 16 8 19.5 12 21C16 19.5 19 16 19 11.5V6L12 3Z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 7V17M8.5 11H15.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+            <span class="op">+</span>
+            <svg class="sym-icon" viewBox="0 0 24 24" aria-label="항아리"><path d="M9 4H15M10 4V7L6.5 11.5C5.5 13 5.5 16.5 7 19C8 20.3 9.5 21 12 21C14.5 21 16 20.3 17 19C18.5 16.5 18.5 13 17.5 11.5L14 7V4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M6.5 13.5H17.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+          </div>
+          <div class="eq-val"><span class="eq-sign">=</span><span class="roman-num">XLV</span></div>
+        </div>
+      </div>
+
+      <div class="eq-question">
+        <span class="q-ad">AD</span>
+        <svg class="sym-icon" viewBox="0 0 24 24" aria-label="방패"><path d="M12 3L5 6V11.5C5 16 8 19.5 12 21C16 19.5 19 16 19 11.5V6L12 3Z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 7V17M8.5 11H15.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+        <span class="op">+</span>
+        <svg class="sym-icon" viewBox="0 0 24 24" aria-label="항아리"><path d="M9 4H15M10 4V7L6.5 11.5C5.5 13 5.5 16.5 7 19C8 20.3 9.5 21 12 21C14.5 21 16 20.3 17 19C18.5 16.5 18.5 13 17.5 11.5L14 7V4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M6.5 13.5H17.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+        <span class="op">−</span>
+        <svg class="sym-icon" viewBox="0 0 24 24" aria-label="검"><path d="M18.5 3.5L20.5 5.5L10 16L8 14L18.5 3.5ZM6.5 12.5L11.5 17.5M5 19L8.5 15.5M4 20L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" fill="none"/></svg>
+        <span class="op">=</span>
+        <span class="q-mark">?</span>
+      </div>
+
+      <div class="memo-row">
+        <label class="memo-cell">
+          <svg class="sym-icon small" viewBox="0 0 24 24" aria-label="검"><path d="M18.5 3.5L20.5 5.5L10 16L8 14L18.5 3.5ZM6.5 12.5L11.5 17.5M5 19L8.5 15.5M4 20L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" fill="none"/></svg>
+          <input type="number" inputmode="numeric" aria-label="검 메모" />
+        </label>
+        <label class="memo-cell">
+          <svg class="sym-icon small" viewBox="0 0 24 24" aria-label="방패"><path d="M12 3L5 6V11.5C5 16 8 19.5 12 21C16 19.5 19 16 19 11.5V6L12 3Z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 7V17M8.5 11H15.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+          <input type="number" inputmode="numeric" aria-label="방패 메모" />
+        </label>
+        <label class="memo-cell">
+          <svg class="sym-icon small" viewBox="0 0 24 24" aria-label="항아리"><path d="M9 4H15M10 4V7L6.5 11.5C5.5 13 5.5 16.5 7 19C8 20.3 9.5 21 12 21C14.5 21 16 20.3 17 19C18.5 16.5 18.5 13 17.5 11.5L14 7V4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M6.5 13.5H17.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+          <input type="number" inputmode="numeric" aria-label="항아리 메모" />
+        </label>
+      </div>
+    </section>
+
+    <!-- [탭 II] 나침반 지도 (정답: 60°) -->
+    <section id="tab2" class="clue-panel">
+      <div class="compass-wrap">
+        <svg id="compassMapSvg" class="compass-svg" viewBox="0 0 400 400" aria-label="나침반 지도"></svg>
+      </div>
+
+      <ol class="route-list">
+        <li><span class="step-num">01</span><span>180° 성전 출발</span></li>
+        <li><span class="step-num">02</span><span>시계 방향 150° → 항구</span></li>
+        <li><span class="step-num">03</span><span>중심을 가로질러 정반대편 → 오아시스</span></li>
+        <li><span class="step-num">04</span><span>반시계 방향, 시침이 3시간 도는 각도 → ?</span></li>
+      </ol>
+    </section>
+
+    <!-- [탭 III] 모스 부호 (정답: 94.7 MHz) -->
+    <section id="tab3" class="clue-panel">
+      <div class="morse-status-row">
+        <span id="morseLamp" class="morse-lamp"></span>
+        <span id="playerStateText" class="player-state">대기</span>
+      </div>
+
+      <div class="digit-row">
+        <div id="slot0" class="digit-slot">
+          <input type="text" maxlength="1" inputmode="numeric" placeholder="_" aria-label="첫째 자리" />
+        </div>
+        <div id="slot1" class="digit-slot">
+          <input type="text" maxlength="1" inputmode="numeric" placeholder="_" aria-label="둘째 자리" />
+        </div>
+        <span class="digit-dot">.</span>
+        <div id="slot2" class="digit-slot">
+          <input type="text" maxlength="1" inputmode="numeric" placeholder="_" aria-label="셋째 자리" />
+        </div>
+        <span class="digit-unit">MHz</span>
+      </div>
+
+      <div class="player-actions">
+        <button id="playNormalBtn" class="act-btn primary" type="button">재생</button>
+        <button id="playSlowBtn" class="act-btn" type="button">0.6×</button>
+        <button id="stopMorseBtn" class="act-btn stop" type="button" hidden>정지</button>
+      </div>
+
+      <div id="morseTableGrid" class="morse-list"></div>
+    </section>
+  </div>
+
+  <script src="mobile.js"></script>
+</body>
+</html>
