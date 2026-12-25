@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수상한 무전기</title>
+  <link rel="stylesheet" href="tablet.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+  <!-- 좌상단 관리자 모드 숨김 트리거 (빠르게 2번 터치) -->
+  <div id="adminHotspot" class="admin-hotspot" aria-hidden="true"></div>
+
+  <div id="consoleShell" class="console-shell">
+    <!-- ==================== STAGE 1-1 ==================== -->
+    <main id="stage1-1" class="main-split">
+      <!-- 좌측 QR 구역 -->
+      <aside class="qr-zone">
+        <div id="qrBox" class="qr-frame" role="button" tabindex="0" aria-label="QR코드 확대"></div>
+      </aside>
+
+      <!-- 우측 무전기 전면부 -->
+      <section class="radio-zone">
+        <!-- 수신 모니터 -->
+        <div class="monitor-zone">
+          <div class="monitor-row">
+            <span id="statusIndicator" class="status-indicator">
+              <span class="led-dot"></span>
+              <span id="statusText">미수신</span>
+            </span>
+            <button class="text-btn role-open-btn" type="button" data-role-stage="1-1">인원 배분</button>
+          </div>
+
+          <canvas id="waveCanvas" class="wave-canvas" width="760" height="62"></canvas>
+
+          <p id="voiceBox" class="voice-line">
+            "치직... 하나님, 성문이 모두 막혔습니다... 여기는 다메섹... 사방이 군사들에게 포위됐습니다... 치직... 길을 열어주십시오..."
+          </p>
+        </div>
+
+        <!-- 3단 아날로그 다이얼 구역 -->
+        <div id="dialsSection" class="dials-row">
+          <!-- 다이얼 I: 연도 -->
+          <div class="dial-col">
+            <div class="dial-index">I</div>
+            <div class="dial-readout">
+              <span class="readout-unit">AD</span>
+              <span id="yearValue">50</span>
+            </div>
+
+            <div id="yearKnobStage" class="knob-stage" aria-label="연도 다이얼">
+              <div class="knob-ticks"></div>
+              <div id="yearKnob" class="rotary-knob">
+                <div class="knob-indicator"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 다이얼 II: 나침반 방위각 -->
+          <div class="dial-col">
+            <div class="dial-index">II</div>
+            <div class="dial-readout">
+              <span id="angleValue">180</span><span class="readout-unit">°</span>
+            </div>
+
+            <div id="angleKnobStage" class="knob-stage" aria-label="방향 나침반">
+              <div class="compass-face">
+                <span class="compass-mark mark-n">0°</span>
+                <span class="compass-mark mark-e">90°</span>
+                <span class="compass-mark mark-s">180°</span>
+                <span class="compass-mark mark-w">270°</span>
+              </div>
+              <div id="compassNeedleWrap" class="compass-needle-wrap" style="transform: rotate(180deg);">
+                <div class="compass-needle">
+                  <div class="needle-north"></div>
+                  <div class="needle-south"></div>
+                </div>
+                <div class="compass-center-cap"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 다이얼 III: 주파수 -->
+          <div class="dial-col">
+            <div class="dial-index">III</div>
+            <div class="dial-readout">
+              <span id="freqValue">88.0</span>
+              <span class="readout-unit">MHz</span>
+            </div>
+
+            <div id="freqKnobStage" class="knob-stage" aria-label="주파수 다이얼">
+              <div class="knob-ticks"></div>
+              <div id="freqKnob" class="rotary-knob">
+                <div class="knob-indicator"></div>
+              </div>
+            </div>
+
+            <div class="fm-scale">
+              <div class="fm-scale-labels">
+                <span>88</span>
+                <span>93</span>
+                <span>98</span>
+                <span>103</span>
+                <span>108</span>
+              </div>
+              <div class="fm-scale-track">
+                <div id="fmPointer" class="fm-pointer"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 연결 / 결과 구역 -->
+        <div class="action-zone">
+          <div id="feedbackText" class="feedback-line" aria-live="polite"></div>
+          <button id="connectBtn" class="connect-btn" type="button">연결</button>
+        </div>
+
+        <!-- 정답 달성 시 바울 스토리 대사 영역 -->
+        <div id="missionClearArea" class="clear-area" hidden>
+          <div class="clear-meta">수신 완료 — AD 37 / 60° / 94.7 MHz</div>
+          <p class="narration-text">주파수가 맞자 눈앞의 공간이 일그러지며 2천 년 전 다메섹의 어두운 다락방으로 빨려 들어갑니다.</p>
+          <p class="dialogue-text">
+            <strong>바울:</strong> "방금 허공에서 나타나신 분들이군요... 대체 어디서 오셨는지는 모르겠지만, 제 기도가 끝나자마자 나타나셨습니다. 저는 바울입니다. 성문 밖엔 군사들이 진을 치고 있습니다. 오늘 밤 성벽 창문으로 광주리를 내려 이곳을 빠져나가야 합니다."
+          </p>
+          <div class="clear-bottom">
+            <span class="next-order">[1번 봉투 개봉]</span>
+            <button id="toStage12Btn" class="connect-btn next-btn" type="button">다음</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== STAGE 1-2 ==================== -->
+    <main id="stage1-2" class="stage-shell" hidden>
+      <!-- 상단 스토리 대사 -->
+      <section class="story-strip">
+        <div class="story-head-row">
+          <button class="text-btn role-open-btn" type="button" data-role-stage="1-2">인원 배분</button>
+        </div>
+        <p class="dialogue-text">
+          <strong>바울:</strong> "성벽 아래 경비병들의 횃불이 켜져 있습니다. 들키지 않고 내려갈 수 있게 가장 어두운 창문과 로프 길이를 찾아주십시오."
+        </p>
+      </section>
+
+      <!-- 중앙 2단 평면 분할: 성벽 창문 격자 / 로프 길이 다이얼 -->
+      <section class="stage12-split">
+        <div class="wall-pane">
+          <div id="wallGrid" class="wall-grid" aria-label="성벽 창문 격자"></div>
+        </div>
+
+        <div class="rope-pane">
+          <div class="dial-index">ROPE</div>
+          <div class="dial-readout">
+            <span id="ropeValue">10</span><span class="readout-unit">m</span>
+          </div>
+
+          <div id="ropeKnobStage" class="knob-stage" aria-label="로프 길이 다이얼">
+            <div class="knob-ticks"></div>
+            <div id="ropeKnob" class="rotary-knob">
+              <div class="knob-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 하단 조작 바 -->
+      <section id="stage12ActionBar" class="action-zone">
+        <div id="stage12Feedback" class="feedback-line" aria-live="polite"></div>
+        <div class="action-btns">
+          <button id="confirmWindowBtn" class="connect-btn" type="button" disabled>확인</button>
+        </div>
+      </section>
+
+      <!-- 1-2 클리어 대사 영역 -->
+      <section id="stage12ClearArea" class="clear-area" hidden>
+        <div class="clear-meta">탈출 성공 — 창문 D6 / 로프 14m</div>
+        <p class="dialogue-text">
+          <strong>바울:</strong> "덕분에 무사히 성벽 밖으로 내려왔습니다! 고맙다는 인사를 제대로 드려야 하는데... 잠깐, 여러분 몸이 왜 그렇게 투명해지는 겁니까? 어딜 가시는—"
+        </p>
+        <p class="narration-text">인사도 나누기 전에 시공간이 강하게 뒤틀리며 어딘가로 튕겨 나갑니다.</p>
+        <div class="clear-bottom">
+          <span class="next-order">[2번 봉투 개봉]</span>
+          <button id="toStage2Btn" class="connect-btn next-btn" type="button">다음</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== STAGE 2 ==================== -->
+    <main id="stage2" class="stage-shell" hidden>
+      <!-- 상단 스토리 대사 -->
+      <section class="story-strip">
+        <div class="story-head-row">
+          <button class="text-btn role-open-btn" type="button" data-role-stage="2">인원 배분</button>
+        </div>
+        <p class="dialogue-text">
+          <strong>바울:</strong> "잠깐... 거기 계신 분들, 다메섹 성벽의 그분들 맞습니까? 세월이 십 년도 더 흘렀는데 모습은 그때 그대로시군요! 여긴 빌립보 지하 감옥입니다. 저와 실라가 쇠사슬에 묶여 있는데, 곧 지진이 덮칠 것 같습니다. 3중 자물쇠를 풀어주십시오!"
+        </p>
+      </section>
+
+      <!-- 중앙 3열 평면 자물쇠 제어판 -->
+      <section id="locksSection" class="locks-row">
+        <!-- LOCK I: 배선 절단 -->
+        <div class="lock-col">
+          <div class="dial-index">I</div>
+          <div id="wireList" class="wire-list" aria-label="배선 선택">
+            <button class="wire-btn" type="button" data-wire="red">
+              <span class="wire-label">적</span>
+              <span class="wire-line wire-red"><span class="wire-cut-gap"></span></span>
+              <span class="wire-order"></span>
+            </button>
+            <button class="wire-btn" type="button" data-wire="blue">
+              <span class="wire-label">청</span>
+              <span class="wire-line wire-blue"><span class="wire-cut-gap"></span></span>
+              <span class="wire-order"></span>
+            </button>
+            <button class="wire-btn" type="button" data-wire="yellow">
+              <span class="wire-label">황</span>
+              <span class="wire-line wire-yellow"><span class="wire-cut-gap"></span></span>
+              <span class="wire-order"></span>
+            </button>
+            <button class="wire-btn" type="button" data-wire="white">
+              <span class="wire-label">백</span>
+              <span class="wire-line wire-white"><span class="wire-cut-gap"></span></span>
+              <span class="wire-order"></span>
+            </button>
+          </div>
+          <button id="resetWiresBtn" class="text-btn" type="button">재연결</button>
+        </div>
+
+        <!-- LOCK II: 순찰 사각 시각 다이얼 -->
+        <div class="lock-col">
+          <div class="dial-index">II</div>
+          <div class="dial-readout">
+            <span id="gearValue">1</span><span class="readout-unit">시</span>
+          </div>
+
+          <div id="gearKnobStage" class="knob-stage" aria-label="시각 다이얼">
+            <div class="knob-ticks"></div>
+            <div id="gearKnob" class="rotary-knob">
+              <div class="knob-indicator"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOCK III: 음계 버튼 -->
+        <div class="lock-col">
+          <div class="dial-index">III</div>
+          <div id="noteSlots" class="note-slots" aria-label="음계 입력 슬롯">
+            <span class="note-slot">_</span>
+            <span class="note-slot">_</span>
+            <span class="note-slot">_</span>
+            <span class="note-slot">_</span>
+          </div>
+
+          <div class="note-pad">
+            <button class="note-btn" type="button" data-note="레">레</button>
+            <button class="note-btn" type="button" data-note="미">미</button>
+            <button class="note-btn" type="button" data-note="파">파</button>
+            <button class="note-btn" type="button" data-note="솔">솔</button>
+          </div>
+
+          <button id="clearNotesBtn" class="text-btn" type="button">지우기</button>
+        </div>
+      </section>
+
+      <!-- 하단 조작 바 -->
+      <section id="stage2ActionBar" class="action-zone">
+        <div id="stage2Feedback" class="feedback-line" aria-live="polite"></div>
+        <button id="unlockPrisonBtn" class="connect-btn" type="button">해제</button>
+      </section>
+
+      <!-- Phase 2 클리어 대사 영역 -->
+      <section id="stage2ClearArea" class="clear-area" hidden>
+        <div class="clear-meta">자물쇠 해제 — 감옥 문 개방</div>
+        <p class="dialogue-text">
+          <strong>바울:</strong> "지진과 함께 감옥 문이 열렸습니다! 간수까지 모두 무사합니다. 그런데... 또 공간이 흔들리는군요. 왜 매번 위기가 끝나면 사라지시는 겁니까! 다음에 또 만날 수 있는 겁니까?!"
+        </p>
+        <div class="clear-bottom">
+          <span class="next-order">[3번 봉투 개봉]</span>
+          <button id="toStage3Btn" class="connect-btn next-btn" type="button">다음</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== STAGE 3 ==================== -->
+    <main id="stage3" class="main-split" hidden>
+      <!-- 좌측 Phase 3 전용 QR 구역 -->
+      <aside class="qr-zone">
+        <div id="qrBoxP3" class="qr-frame" role="button" tabindex="0" aria-label="3단계 QR코드 확대"></div>
+      </aside>
+
+      <!-- 우측 5x5 야간 매복 전술 지도 -->
+      <section class="radio-zone">
+        <div class="story-strip">
+          <div class="story-head-row">
+            <button class="text-btn role-open-btn" type="button" data-role-stage="3">인원 배분</button>
+          </div>
+          <p class="narration-text">쇠창살 너머로 한층 나이 든 바울이 우리를 보자마자 반갑게 웃습니다.</p>
+          <p class="dialogue-text">
+            <strong>바울:</strong> "하하, 역시 오셨군요! 오늘 밤 자객 마흔 명이 여덟 분대로 나뉘어 제 목숨을 노린다길래, 이제 슬슬 여러분이 나타나실 때가 됐다고 생각했습니다. 조카와 정찰병들이 모아둔 4개의 첩보를 풀어 매복 지점 8곳을 모두 찾아주십시오."
+          </p>
+        </div>
+
+        <div class="ambush-wrap">
+          <div id="ambushGrid" class="ambush-grid" aria-label="예루살렘 5x5 매복 지도"></div>
+        </div>
+
+        <div id="stage3ActionBar" class="action-zone">
+          <div class="action-btns">
+            <div id="stage3Feedback" class="feedback-line" aria-live="polite">0 / 8</div>
+            <button id="resetAmbushBtn" class="text-btn" type="button">초기화</button>
+          </div>
+          <button id="confirmAmbushBtn" class="connect-btn" type="button" disabled>색출</button>
+        </div>
+
+        <div id="stage3ClearArea" class="clear-area" hidden>
+          <div class="clear-meta">매복 색출 완료 — 자객 40명 (8분대)</div>
+          <p class="dialogue-text">
+            <strong>바울:</strong> "매복을 전부 피해 가이사랴로 빠져나왔습니다! 이제 배를 타고 로마로 갑니다. ...이번에도 어김없이 공기가 일그러지는군요. 부디 평안하십시오. 이제 다시는 위험한 일에 휘말리지 말아야 할 텐데요!"
+          </p>
+          <div class="clear-bottom">
+            <span class="next-order">[4번 봉투 개봉]</span>
+            <button id="toStage4Btn" class="connect-btn next-btn" type="button">다음</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== STAGE 4-1: 폭풍 항해 상륙 ==================== -->
+    <main id="stage4-1" class="stage-shell" hidden>
+      <section class="story-strip">
+        <div class="story-head-row">
+          <button class="text-btn role-open-btn" type="button" data-role-stage="4-1">인원 배분</button>
+        </div>
+        <p class="narration-text">폭풍우가 몰아치는 갑판 위, 밧줄을 붙잡고 서 있던 노년의 바울이 우리를 발견하고 환하게 웃습니다.</p>
+        <p class="dialogue-text">
+          <strong>바울:</strong> "이번엔 풍랑이 워낙 거세서 안 오시면 어쩌나 솔직히 조금 서운할 뻔했습니다. 자, 로마로 가는 마지막 고비인 것 같군요. 두 방위선이 하나로 맞닿을 때 암초 너머 끊어진 바닷길이 이어질 겁니다. 이 배에 탄 276명 중 단 한 사람도 잃지 않도록, 마지막 항로를 함께 잡아주십시오!"
+        </p>
+      </section>
+
+      <section class="stage41-split">
+        <div class="sea-pane">
+          <div id="seaGrid" class="sea-grid" aria-label="지중해 8x8 상륙 해도"></div>
+        </div>
+
+        <div class="depth-pane">
+          <div class="dial-index">DEPTH</div>
+          <div class="dial-readout">
+            <span id="depthValue">20</span><span class="readout-unit">m</span>
+          </div>
+
+          <div id="depthKnobStage" class="knob-stage" aria-label="수심 다이얼">
+            <div class="knob-ticks"></div>
+            <div id="depthKnob" class="rotary-knob">
+              <div class="knob-indicator"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="stage41ActionBar" class="action-zone">
+        <div id="stage41Feedback" class="feedback-line" aria-live="polite"></div>
+        <button id="confirmLandingBtn" class="connect-btn" type="button" disabled>상륙</button>
+      </section>
+
+      <section id="stage41ClearArea" class="clear-area" hidden>
+        <div class="clear-meta">상륙 성공 — H6 / 수심 15m</div>
+        <p class="narration-text">배가 얕은 해안에 닿으며 276명 모두가 무사히 물 밖으로 걸어 나옵니다. 거친 파도 소리가 잦아들자 눈부신 빛이 시야를 덮고, 순식간에 2026년의 조용한 공간으로 돌아옵니다.</p>
+        <div class="clear-bottom end-only">
+          <button id="toStage42Btn" class="connect-btn next-btn" type="button">다음</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== STAGE 4-2: 최종 엔딩 서신 ==================== -->
+    <main id="stage4-2" class="stage-shell" hidden>
+      <section id="finaleLetterPane" class="finale-letter-pane">
+        <article class="letter-article">
+          <header class="letter-head">
+            <span class="led-dot letter-dot"></span>
+            <h1 class="letter-title">기록의 끝에서 — 의사 누가</h1>
+          </header>
+
+          <div class="letter-body">
+            <p>저는 바울 선생님의 여정을 곁에서 받아 적고 있는 누가입니다.</p>
+            <p>선생님은 큰 고비를 넘길 때마다 제게 신기한 이야기를 하셨습니다. 다메섹 성벽에서도, 빌립보 감옥에서도, 예루살렘의 밤길에서도, 폭풍 치는 바다 위에서도— 도무지 길이 보이지 않을 때마다 낯선 사람들이 홀연히 나타나 함께 밤을 버텨주고는 바람처럼 사라졌다고요. 선생님은 늘 말씀하셨습니다. "누가 선생, 하나님께서 또 그 사람들을 보내 길을 여셨네. 오늘 있었던 일을 빠짐없이 기록해 두게."</p>
+            <p>로마에 도착해 마지막 장을 적으며 비로소 깨달았습니다. 여러분이 겪은 시간여행은 우연이 아니었습니다. 하나님께서는 2천 년 뒤를 살아갈 여러분을 이 현장으로 직접 불러내어, 복음이 어떤 어둠과 폭풍을 뚫고 전해졌는지 바울 선생님 곁에서 함께 겪게 하셨고— 저는 여러분이 열어준 그 길을 받아 적어 &lt;사도행전&gt;을 완성할 수 있었습니다.</p>
+            <p>그래서 이 기록의 끝은 쓰지 않으려 합니다. 바울 선생님이 로마에서 거침없이 복음을 전하는 28장의 장면에서 붓을 멈추겠습니다. 책 속의 여행은 끝났습니다. 이제 사도행전의 다음 장은 양피지 위가 아니라, 여러분이 살아가는 오늘의 발걸음으로 이어가 주십시오.</p>
+          </div>
+
+          <footer class="letter-ps">
+            <span class="letter-ps-label">추신 — 바울.</span>
+            <p>"이번에도 인사 못 하고 사라지셨더군요. 다메섹의 밤부터 폭풍 치는 바다까지, 고비마다 곁에 있어 주셔서 참 든든했습니다. 이제는 여러분의 자리에서 여러분의 길을 걸으십시오. 언제나 응원하겠습니다."</p>
+          </footer>
+
+          <div class="clear-bottom end-only">
+            <button id="toStage43Btn" class="connect-btn next-btn" type="button">다음</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- ==================== STAGE 4-3: 마지막 암호 ==================== -->
+    <main id="stage4-3" class="main-split" hidden>
+      <aside class="qr-zone">
+        <div class="qr-zone-label">마지막 암호</div>
+        <div id="qrBoxFinal" class="qr-frame" role="button" tabindex="0" aria-label="마지막 암호 QR코드 확대"></div>
+      </aside>
+
+      <section class="radio-zone">
+        <div class="story-strip">
+          <div class="story-head-row">
+            <span class="final-stage-label">마지막 암호</span>
+            <button class="text-btn role-open-btn" type="button" data-role-stage="4-3">인원 배분</button>
+          </div>
+          <p class="narration-text">좌측 QR을 스캔하면 9개의 신호가 차례로 나타난 뒤 화면이 꺼집니다. 신호를 모두 모아 마지막 구호의 단어를 완성하십시오.</p>
+        </div>
+
+        <div id="finalCipherForm" class="final-cipher-pane">
+          <input id="finalCipherInput" class="final-cipher-input" type="text" placeholder="암호 입력" autocomplete="off" />
+          <div id="stage43Feedback" class="feedback-line" aria-live="polite"></div>
+          <button id="confirmFinalCipherBtn" class="connect-btn" type="button">확인</button>
+        </div>
+
+        <div id="stage43ClearArea" class="clear-area" hidden>
+          <div class="clear-meta">최종 암호 해독 완료 — JERUSALEM (예루살렘)</div>
+          <p class="dialogue-text">
+            "오직 성령이 너희에게 임하시면 너희가 권능을 받고 <strong>예루살렘</strong>과 온 유대와 사마리아와 땅 끝까지 이르러 내 증인이 되리라 하시니라." — 사도행전 1장 8절
+          </p>
+          <p class="narration-text">이제 우리의 자리, 2026년의 예루살렘에서 사도행전 29장을 이어 가십시오.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- QR 확대 모달 (1-1용) -->
+  <div id="qrModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="QR코드 확대">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <span>QR</span>
+        <button id="closeModalBtn" class="text-btn" type="button">닫기</button>
+      </div>
+      <div id="modalQrBox" class="modal-qr"></div>
+    </div>
+  </div>
+
+  <!-- 7~8인 인원 배분 가이드 모달 -->
+  <div id="roleBriefModal" class="modal-backdrop role-backdrop" role="dialog" aria-modal="true" aria-label="인원 배분 가이드">
+    <div class="modal-sheet role-sheet">
+      <div class="modal-head">
+        <span id="roleBriefTitle">인원 배분 가이드</span>
+      </div>
+      <div id="roleBriefList" class="role-list"></div>
+      <button id="startQuizBtn" class="connect-btn role-start-btn" type="button">퀴즈 시작</button>
+    </div>
+  </div>
+
+  <!-- 관리자 모드 모달 -->
+  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="관리자 모드">
+    <div class="modal-sheet admin-sheet">
+      <div class="modal-head">
+        <span>ADMIN</span>
+        <button id="closeAdminBtn" class="text-btn" type="button">닫기</button>
+      </div>
+
+      <!-- 비밀번호 입력 화면 -->
+      <div id="adminAuthView" class="admin-auth">
+        <input id="adminPinInput" class="admin-input" type="password" inputmode="numeric" maxlength="8" placeholder="PASSWORD" autocomplete="off" />
+        <div id="adminErrorText" class="admin-error" aria-live="polite"></div>
+        <button id="adminLoginBtn" class="connect-btn admin-submit" type="button">확인</button>
+      </div>
+
+      <!-- 진행도 선택 리스트 -->
+      <div id="adminStageView" class="admin-list" hidden>
+        <button class="admin-item" type="button" data-jump="1-1:start">1-1 · 수상한 무전기 (처음부터)</button>
+        <button class="admin-item" type="button" data-jump="1-1:clear">1-1 · 수상한 무전기 (클리어 상태)</button>
+        <button class="admin-item" type="button" data-jump="1-2:start">1-2 · 야간 경비병의 사각지대 (처음부터)</button>
+        <button class="admin-item" type="button" data-jump="1-2:clear">1-2 · 야간 경비병의 사각지대 (클리어 상태)</button>
+        <button class="admin-item" type="button" data-jump="2:start">2 · 빌립보 감옥 자물쇠 (처음부터)</button>
+        <button class="admin-item" type="button" data-jump="2:clear">2 · 빌립보 감옥 자물쇠 (클리어 상태)</button>
+        <button class="admin-item" type="button" data-jump="3:start">3 · 예루살렘 호송 작전 (처음부터)</button>
+        <button class="admin-item" type="button" data-jump="3:clear">3 · 예루살렘 호송 작전 (클리어 상태)</button>
+        <button class="admin-item" type="button" data-jump="4-1:start">4-1 · 폭풍 항해 상륙 (처음부터)</button>
+        <button class="admin-item" type="button" data-jump="4-1:clear">4-1 · 폭풍 항해 상륙 (클리어 상태)</button>
+        <button class="admin-item" type="button" data-jump="4-2">4-2 · 최종 엔딩 서신</button>
+        <button class="admin-item" type="button" data-jump="4-3:start">4-3 · 마지막 암호 (처음부터)</button>
+        <button class="admin-item" type="button" data-jump="4-3:clear">4-3 · 마지막 암호 (클리어 상태)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="tablet.js"></script>
+</body>
+</html>

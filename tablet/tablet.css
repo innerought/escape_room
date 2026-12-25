@@ -1,0 +1,1252 @@
+:root {
+  --bg: #141513;
+  --bg-inset: #0e0f0d;
+  --line: #2c2f2a;
+  --line-strong: #464942;
+  --ink: #e3dfd5;
+  --ink-sub: #8f8b80;
+  --ink-dim: #5c5950;
+  --amber: #d69838;
+  --crimson: #b84038;
+  --green: #58a368;
+  --font-sans: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "Consolas", "Menlo", "Monaco", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+button,
+input {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* 좌상단 관리자 모드 숨김 터치 영역 */
+.admin-hotspot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 64px;
+  z-index: 300;
+  background: transparent;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* 전체 단일 평면 콘솔 (외곽 카드·중첩 박스 없음) */
+.console-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.console-shell.quake {
+  animation: quake 0.65s ease-out;
+}
+
+@keyframes quake {
+  0%, 100% { transform: translate(0, 0); }
+  12% { transform: translate(-7px, 4px); }
+  25% { transform: translate(7px, -5px); }
+  38% { transform: translate(-6px, -3px); }
+  50% { transform: translate(6px, 5px); }
+  63% { transform: translate(-4px, 3px); }
+  75% { transform: translate(4px, -2px); }
+  88% { transform: translate(-2px, 2px); }
+}
+
+/* 메인 2단 분할 (STAGE 1-1) */
+.main-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+}
+
+.main-split[hidden],
+.stage-shell[hidden] {
+  display: none;
+}
+
+/* 좌측 QR 구역 */
+.qr-zone {
+  border-right: 1px solid var(--line);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-frame {
+  width: 204px;
+  height: 204px;
+  background: #f4f1ea;
+  padding: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-frame svg,
+.qr-frame img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 우측 무전기 전면부 */
+.radio-zone {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 수신 모니터 */
+.monitor-zone {
+  padding: 18px 28px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.monitor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.story-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.role-open-btn {
+  margin-left: auto;
+  color: var(--ink-sub);
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.qr-zone-label {
+  margin-bottom: 14px;
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--amber);
+}
+
+.status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--crimson);
+  letter-spacing: 0.06em;
+}
+
+.status-indicator.connected {
+  color: var(--green);
+}
+
+.led-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: led-blink 1.1s infinite ease-in-out;
+}
+
+.status-indicator.connected .led-dot {
+  animation: none;
+}
+
+@keyframes led-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.22; }
+}
+
+.wave-canvas {
+  width: 100%;
+  height: 62px;
+  display: block;
+  border-top: 1px solid #1f211d;
+  border-bottom: 1px solid #1f211d;
+}
+
+.voice-line {
+  font-size: 0.98rem;
+  color: var(--ink);
+  padding-left: 12px;
+  border-left: 2px solid var(--amber);
+  word-break: keep-all;
+}
+
+/* 중앙 3단 다이얼 (카드 박스 없이 헤어라인 열 구분) */
+.dials-row,
+.locks-row {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.dial-col,
+.lock-col {
+  padding: 28px 20px;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 20px;
+}
+
+.lock-col {
+  justify-content: space-between;
+}
+
+.dial-col:last-child,
+.lock-col:last-child {
+  border-right: none;
+}
+
+.dial-index {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--ink-dim);
+}
+
+.dial-readout {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--amber);
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.readout-unit {
+  font-size: 0.92rem;
+  color: var(--ink-sub);
+  font-weight: 600;
+}
+
+/* 물리적 원형 다이얼 노브 (아날로그 터치 최적화 크기) */
+.knob-stage {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: none;
+  cursor: grab;
+}
+
+.knob-stage:active {
+  cursor: grabbing;
+}
+
+.knob-ticks {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed var(--line-strong);
+  pointer-events: none;
+}
+
+.rotary-knob {
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  background: #1d1f1b;
+  border: 2px solid #52554c;
+  position: relative;
+  transition: transform 0.05s linear;
+}
+
+.knob-indicator {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 28px;
+  background: var(--amber);
+}
+
+/* 나침반 */
+.compass-face {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: var(--bg-inset);
+  border: 1px solid var(--line-strong);
+  pointer-events: none;
+}
+
+.compass-mark {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-sub);
+  transform: translate(-50%, -50%);
+}
+
+.mark-n { top: 16px; left: 50%; color: var(--crimson); }
+.mark-e { top: 50%; left: calc(100% - 18px); }
+.mark-s { top: calc(100% - 16px); left: 50%; }
+.mark-w { top: 50%; left: 20px; }
+
+.compass-needle-wrap {
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  position: relative;
+  transition: transform 0.1s ease-out;
+}
+
+.compass-needle {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  bottom: 12px;
+  width: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+}
+
+.needle-north {
+  flex: 1;
+  background: var(--crimson);
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+
+.needle-south {
+  flex: 1;
+  background: #6f7068;
+  clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+}
+
+.compass-center-cap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 2px solid var(--bg-inset);
+  transform: translate(-50%, -50%);
+}
+
+/* FM 눈금선 (평면 트랙) */
+.fm-scale {
+  width: 100%;
+  max-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fm-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-dim);
+}
+
+.fm-scale-track {
+  position: relative;
+  height: 12px;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
+}
+
+.fm-pointer {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--crimson);
+  left: 0%;
+  transition: left 0.08s ease-out;
+}
+
+/* 하단 송신 / 확인 구역 */
+.action-zone {
+  padding: 18px 28px 22px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.action-zone[hidden] {
+  display: none;
+}
+
+.action-btns {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.feedback-line {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-sub);
+  min-height: 1.4em;
+}
+
+.feedback-line.error {
+  color: var(--crimson);
+}
+
+.feedback-line.success {
+  color: var(--green);
+}
+
+.connect-btn {
+  background: var(--amber);
+  color: var(--bg-inset);
+  border: none;
+  border-radius: 0;
+  padding: 14px 44px;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  min-width: 152px;
+}
+
+.connect-btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.connect-btn:disabled {
+  background: #2a2d27;
+  color: var(--ink-dim);
+  cursor: not-allowed;
+  font-family: var(--font-mono);
+}
+
+/* 정답 달성 영역 (평면 구분선만 사용) */
+.clear-area {
+  padding: 20px 28px 24px;
+  border-top: 2px solid var(--green);
+  background: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.clear-area[hidden] {
+  display: none;
+}
+
+.clear-meta {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: 0.06em;
+}
+
+.dialogue-text {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.dialogue-text strong {
+  color: var(--amber);
+  margin-right: 6px;
+}
+
+.narration-text {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--ink-sub);
+  word-break: keep-all;
+}
+
+.clear-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.clear-bottom.end-only {
+  justify-content: flex-end;
+}
+
+.next-btn {
+  padding: 11px 32px;
+  min-width: 120px;
+}
+
+.next-order {
+  font-family: var(--font-mono);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--amber);
+  letter-spacing: 0.06em;
+}
+
+.text-btn {
+  background: transparent;
+  border: none;
+  color: var(--ink-dim);
+  font-size: 0.84rem;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 1px;
+}
+
+.text-btn:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink-sub);
+}
+
+/* =========================
+   공통 스테이지 껍데기 (1-2 / 2)
+   ========================= */
+.stage-shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.story-strip {
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* =========================
+   STAGE 1-2 성벽 창문 + 로프 다이얼
+   ========================= */
+.stage12-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 300px;
+}
+
+.wall-pane {
+  border-right: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.rope-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px 20px;
+}
+
+.wall-grid {
+  display: grid;
+  grid-template-columns: 30px repeat(7, minmax(42px, 66px));
+  grid-template-rows: 26px repeat(7, minmax(42px, 56px));
+  width: 100%;
+  max-width: 492px;
+}
+
+.wall-axis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-dim);
+  letter-spacing: 0.06em;
+}
+
+.wall-cell {
+  background: var(--bg-inset);
+  border: none;
+  border-top: 1px solid var(--line-strong);
+  border-left: 1px solid var(--line-strong);
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-sub);
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+}
+
+.wall-cell.col-end {
+  border-right: 1px solid var(--line-strong);
+}
+
+.wall-cell.row-end {
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.wall-cell:hover:not(:disabled) {
+  background: #1d1f1b;
+  color: var(--ink);
+}
+
+.wall-cell.selected {
+  background: var(--amber);
+  color: var(--bg-inset);
+}
+
+.wall-cell.cleared {
+  background: var(--green);
+  color: var(--bg-inset);
+}
+
+.wall-cell:disabled {
+  cursor: default;
+}
+
+/* =========================
+   STAGE 2 빌립보 지하 감옥 3중 자물쇠
+   ========================= */
+.wire-list {
+  width: 100%;
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 12px 0;
+}
+
+.wire-btn {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  display: grid;
+  grid-template-columns: 28px 1fr 24px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.wire-btn:disabled {
+  cursor: default;
+}
+
+.wire-label {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+}
+
+.wire-line {
+  position: relative;
+  height: 8px;
+  width: 100%;
+  display: block;
+}
+
+.wire-red { background: #b84038; }
+.wire-blue { background: #4a7da8; }
+.wire-yellow { background: #d69838; }
+.wire-white { background: #d9d5cb; }
+
+.wire-cut-gap {
+  display: none;
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  width: 22px;
+  transform: translateX(-50%);
+  background: var(--bg);
+}
+
+.wire-btn.cut .wire-cut-gap {
+  display: block;
+}
+
+.wire-order {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--amber);
+  text-align: right;
+}
+
+.note-slots {
+  display: flex;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.note-slot {
+  width: 42px;
+  text-align: center;
+  border-bottom: 2px solid var(--line-strong);
+  padding-bottom: 6px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink-dim);
+}
+
+.note-slot.filled {
+  color: var(--amber);
+  border-bottom-color: var(--amber);
+}
+
+.note-pad {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  width: 100%;
+  max-width: 220px;
+  border-top: 1px solid var(--line-strong);
+  border-left: 1px solid var(--line-strong);
+}
+
+.note-btn {
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  padding: 20px 8px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.note-btn:active {
+  background: var(--amber);
+  color: var(--bg-inset);
+}
+
+.note-btn:disabled {
+  cursor: default;
+  color: var(--ink-dim);
+}
+
+/* =========================
+   STAGE 3 예루살렘 5x5 매복 색출 지도
+   ========================= */
+.ambush-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.ambush-grid {
+  display: grid;
+  grid-template-columns: 34px repeat(5, minmax(56px, 84px));
+  grid-template-rows: 30px repeat(5, minmax(56px, 72px));
+  width: 100%;
+  max-width: 454px;
+}
+
+.ambush-cell {
+  background: var(--bg-inset);
+  border: none;
+  border-top: 1px solid var(--line-strong);
+  border-left: 1px solid var(--line-strong);
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink-dim);
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+}
+
+.ambush-cell.col-end {
+  border-right: 1px solid var(--line-strong);
+}
+
+.ambush-cell.row-end {
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.ambush-cell.marked {
+  background: var(--amber);
+  color: var(--bg-inset);
+}
+
+.ambush-cell.safe {
+  background: #1d1f1b;
+  color: var(--ink-dim);
+  font-size: 1.25rem;
+}
+
+.ambush-cell.cleared {
+  background: var(--green);
+  color: var(--bg-inset);
+}
+
+.ambush-cell:disabled {
+  cursor: default;
+}
+
+/* =========================
+   STAGE 4-1 지중해 8x8 상륙 해도 + 수심 다이얼
+   ========================= */
+.stage41-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 290px;
+}
+
+.sea-pane {
+  border-right: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 24px;
+}
+
+.depth-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px 20px;
+}
+
+.sea-grid {
+  display: grid;
+  grid-template-columns: 28px repeat(8, minmax(38px, 58px));
+  grid-template-rows: 24px repeat(8, minmax(38px, 48px));
+  width: 100%;
+  max-width: 492px;
+}
+
+.sea-cell {
+  background: var(--bg-inset);
+  border: none;
+  border-top: 1px solid var(--line-strong);
+  border-left: 1px solid var(--line-strong);
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-sub);
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+  padding: 0;
+}
+
+.sea-cell.col-end {
+  border-right: 1px solid var(--line-strong);
+}
+
+.sea-cell.row-end {
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.sea-cell.selected {
+  background: var(--amber);
+  color: var(--bg-inset);
+}
+
+.sea-cell.cleared {
+  background: var(--green);
+  color: var(--bg-inset);
+}
+
+.sea-cell:disabled {
+  cursor: default;
+}
+
+/* =========================
+   STAGE 4-2 누가 엔딩 서신
+   ========================= */
+.finale-letter-pane {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 44px 32px;
+  background: var(--bg-inset);
+}
+
+.letter-article {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.letter-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--amber);
+}
+
+.letter-dot {
+  color: var(--amber);
+  animation: none;
+}
+
+.letter-title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.letter-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-size: 1.08rem;
+  line-height: 1.9;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.letter-ps {
+  padding-top: 20px;
+  border-top: 1px solid var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 1.02rem;
+  line-height: 1.8;
+  color: var(--ink-sub);
+  word-break: keep-all;
+}
+
+.letter-ps-label {
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--amber);
+  letter-spacing: 0.06em;
+}
+
+/* =========================
+   STAGE 4-3 마지막 암호
+   ========================= */
+.final-stage-label {
+  margin-right: auto;
+  font-size: 0.94rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--amber);
+}
+
+.final-cipher-pane {
+  flex: 1;
+  padding: 40px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.final-cipher-pane[hidden] {
+  display: none;
+}
+
+.final-cipher-input {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-inset);
+  border: none;
+  border-bottom: 2px solid var(--line-strong);
+  border-radius: 0;
+  padding: 14px 12px;
+  font-family: var(--font-sans);
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-align: center;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+
+.final-cipher-input:focus {
+  outline: none;
+  border-bottom-color: var(--amber);
+}
+
+/* =========================
+   인원 배분 가이드 모달
+   ========================= */
+.role-backdrop {
+  z-index: 250;
+}
+
+.role-sheet {
+  max-width: 380px;
+  align-items: stretch;
+  padding: 18px 22px;
+  gap: 14px;
+}
+
+.role-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line-strong);
+}
+
+.role-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.role-name {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.role-count {
+  font-weight: 800;
+  color: var(--amber);
+  flex-shrink: 0;
+}
+
+.role-start-btn {
+  width: 100%;
+  padding: 12px;
+}
+
+/* 모달 공통 (QR 확대 / 관리자 모드) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 11, 9, 0.86);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 350;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-sheet {
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  padding: 22px;
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-sheet {
+  max-width: 420px;
+  align-items: stretch;
+}
+
+.modal-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--ink-sub);
+  letter-spacing: 0.1em;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-qr {
+  width: 280px;
+  height: 280px;
+  background: #f4f1ea;
+  padding: 14px;
+}
+
+.modal-qr svg,
+.modal-qr img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 관리자 모드 내부 */
+.admin-auth {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-auth[hidden],
+.admin-list[hidden] {
+  display: none;
+}
+
+.admin-input {
+  width: 100%;
+  background: var(--bg-inset);
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  padding: 12px;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  letter-spacing: 0.24em;
+  text-align: center;
+  color: var(--ink);
+}
+
+.admin-input:focus {
+  outline: 1px solid var(--amber);
+  outline-offset: 0;
+}
+
+.admin-error {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--crimson);
+  min-height: 1.2em;
+  text-align: center;
+}
+
+.admin-submit {
+  width: 100%;
+  padding: 12px;
+}
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.admin-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 13px 6px;
+  text-align: left;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.admin-item:hover {
+  color: var(--amber);
+}
+
+@media (max-width: 920px) {
+  .main-split {
+    grid-template-columns: 1fr;
+  }
+
+  .qr-zone {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    padding: 20px;
+  }
+
+  .dials-row,
+  .locks-row {
+    grid-template-columns: 1fr;
+  }
+
+  .dial-col,
+  .lock-col {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .dial-col:last-child,
+  .lock-col:last-child {
+    border-bottom: none;
+  }
+
+  .stage12-split,
+  .stage41-split {
+    grid-template-columns: 1fr;
+  }
+
+  .wall-pane,
+  .sea-pane {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .action-zone {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .action-btns {
+    justify-content: flex-end;
+  }
+}
