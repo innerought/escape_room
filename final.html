@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>FINAL</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #141513;
+      color: #e3dfd5;
+      font-family: "Consolas", "Menlo", "Monaco", "Pretendard", sans-serif;
+    }
+
+    #stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      background: #141513;
+      transition: background 0.14s ease;
+    }
+
+    #stage.blackout {
+      background: #000000;
+    }
+
+    #letter {
+      font-size: min(64vw, 64vh);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0;
+      color: #e3dfd5;
+      transition: opacity 0.08s linear, transform 0.08s ease-out;
+    }
+
+    #stage.flash #letter {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+
+    #stage.blackout #letter {
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <main id="stage" role="button" tabindex="0" aria-label="다음 글자">
+    <span id="letter">E</span>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // JERUSALEM 고정 무작위 배열 (E -> M -> A -> J -> U -> L -> R -> S -> E -> 암전)
+      const LETTERS = ["E", "M", "A", "J", "U", "L", "R", "S", "E"];
+      const stage = document.getElementById("stage");
+      const letterEl = document.getElementById("letter");
+
+      let idx = 0; // 0..8: 알파벳 표시, 9: 암전
+      let flashTimer = null;
+
+      function renderImmediate() {
+        if (idx >= LETTERS.length) {
+          stage.classList.add("blackout");
+          letterEl.textContent = "";
+        } else {
+          stage.classList.remove("blackout");
+          letterEl.textContent = LETTERS[idx];
+        }
+      }
+
+      function advance() {
+        clearTimeout(flashTimer);
+        if (idx === LETTERS.length) {
+          // 암전 상태에서 탭하면 처음(E)부터 동일 순서 반복
+          idx = 0;
+          stage.classList.add("flash");
+          flashTimer = setTimeout(function () {
+            renderImmediate();
+            stage.classList.remove("flash");
+          }, 55);
+          return;
+        }
+
+        idx += 1;
+        if (idx >= LETTERS.length) {
+          stage.classList.remove("flash");
+          renderImmediate();
+        } else {
+          stage.classList.add("flash");
+          flashTimer = setTimeout(function () {
+            renderImmediate();
+            stage.classList.remove("flash");
+          }, 55);
+        }
+      }
+
+      stage.addEventListener("click", advance);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") {
+          e.preventDefault();
+          advance();
+        }
+      });
+
+      renderImmediate();
+    })();
+  </script>
+</body>
+</html>
